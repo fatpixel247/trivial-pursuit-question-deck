@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sixes quiz deck</title>
+<meta name="claude:search" content="Sixes, a swipeable deck of 100 general knowledge quiz cards with 600 questions, pitched at adults in the UK. Each card has six coloured bands: geography, entertainment, history, arts and literature, science and nature, sport and leisure. Tap a band to reveal its answer, swipe for the next card, or shuffle. A trivia or pub quiz game to use alongside a board.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#2b1239;--ink:#1d0b28;--pale:#fbeffc}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--pale);font:500 16px/1.3 Gabarito,"Trebuchet MS",sans-serif;display:flex;flex-direction:column;overflow:hidden}
+header,footer{flex:none;width:100%;max-width:640px;margin:auto;padding:8px 20px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1{margin:0;font-size:30px;font-weight:800;line-height:1}
+button{font:inherit;color:inherit;cursor:pointer;border:0}
+header button,footer button,.end button{min-height:44px;padding:0 16px;border-radius:22px;background:#4d2a60;font-weight:700}
+footer button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:3px solid #fff;outline-offset:-3px}
+#count{white-space:nowrap;font-variant-numeric:tabular-nums}
+#deck{flex:1;min-height:0;display:flex;gap:14px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;padding:4px max(20px,calc(50% - 300px));scrollbar-width:none}
+#deck::-webkit-scrollbar{display:none}
+.card{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;border-radius:22px;overflow:hidden auto;display:flex;flex-direction:column;background:var(--ink)}
+.q{flex:1 0 auto;width:100%;display:grid;grid-template-columns:clamp(42px,12vw,64px) minmax(0,1fr);text-align:left;padding:0;color:var(--ink);background:var(--c)}
+.q:focus-visible{outline-color:var(--ink)}
+.q i{display:grid;place-items:center;background:#1d0b2824}
+.q svg{width:32px;height:32px;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.t{padding:6px 12px;align-self:center;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px}
+.w{grid-column:1/-1;grid-row:2}
+.s{font-size:13px}
+.w{font-size:clamp(16px,2.3vh,20px);line-height:1.15;font-weight:700}
+.a{font-size:13px;text-decoration:underline;text-underline-offset:3px}
+.on .a{grid-column:1/-1;grid-row:3;margin-top:4px;font-size:17px;line-height:20px;padding:3px 10px;text-decoration:none;font-weight:700;background:var(--ink);color:#fff;border-radius:8px;width:fit-content}
+.end{align-items:center;justify-content:center;gap:18px;background:#4d2a60;text-align:center;padding:24px}
+.end h2{margin:0;font-size:36px;line-height:1.05}.end p{margin:0}
+.end button{background:#ffd84d;color:var(--ink)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+</style></head><body>
+<header><h1>Sixes</h1><button id="shuffle">Shuffle</button></header>
+<main id="deck" aria-label="Quiz cards"></main>
+<footer><button id="prev">Back</button><button id="all">Show all</button><span id="count"></span><button id="next">Next</button></footer>
+<div id="live" class="sr" aria-live="polite"></div>
+<script>
+{
+// Six subjects: name, colour, icon, then 100 "question|answer" lines. Card n takes line n from each.
+const S=[
+['Geography','#79c3f7','<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18"/>',`
+Not counting the City of London, which English county borders only one other county?|Cornwall
+What is the capital of Tasmania?|Hobart
+Which river flows through Baghdad?|The Tigris
+Which African country was formerly known as Upper Volta?|Burkina Faso
+Which is the largest of the Channel Islands?|Jersey
+In which country is the ancient rock-cut city of Petra?|Jordan
+What is the smallest country on mainland Africa by area?|The Gambia
+Which strait separates New Zealand's North and South Islands?|Cook Strait
+Which British city is nicknamed the Granite City?|Aberdeen
+Halifax is the capital of which Canadian province?|Nova Scotia
+Which two countries in South America are landlocked?|Bolivia and Paraguay
+Which sea lies between Italy and Croatia?|The Adriatic
+What is the highest mountain in England?|Scafell Pike
+What is the northernmost state capital in the USA?|Juneau, Alaska
+Which European capital stands on the River Vltava?|Prague
+Which two countries share Lake Titicaca?|Peru and Bolivia
+In which ocean are the Maldives?|The Indian Ocean
+Stornoway is the main town of which Scottish island group?|The Outer Hebrides
+What is the only country whose English name begins with the letter O?|Oman
+What is the longest river in France?|The Loire
+Which Asian city was formerly called Saigon?|Ho Chi Minh City
+Which country has the most natural lakes?|Canada
+Which line of latitude lies about 23.5 degrees north of the Equator?|The Tropic of Cancer
+Which desert stretches across southern Mongolia and northern China?|The Gobi
+In which English city is the Clifton Suspension Bridge?|Bristol
+What is the capital of Morocco?|Rabat
+On which island is Mount Etna?|Sicily
+Which country has the only national flag that isn't a rectangle or square?|Nepal
+In which country is Angel Falls, the world's tallest waterfall?|Venezuela
+The lowest exposed land on Earth is on the shore of which body of water?|The Dead Sea
+What is the largest lake in the UK by area?|Lough Neagh
+Which is the world's southernmost capital of a sovereign state?|Wellington
+Which two countries share the island of Hispaniola?|Haiti and the Dominican Republic
+Which strait separates Spain from Morocco?|The Strait of Gibraltar
+Which city is overlooked by Arthur's Seat?|Edinburgh
+Which country is entirely surrounded by South Africa?|Lesotho
+The Øresund Bridge links the Copenhagen area with which Swedish city?|Malmö
+In which US state is the Grand Canyon?|Arizona
+Which river forms most of the border between Devon and Cornwall?|The Tamar
+What is the capital of Vietnam?|Hanoi
+What is the second-largest island in the Mediterranean?|Sardinia
+Zanzibar is part of which country?|Tanzania
+Which motorway links London with South Wales?|The M4
+Riga is the capital of which country?|Latvia
+Seville is the capital of which Spanish region?|Andalusia
+Which city is split between two continents by the Bosphorus?|Istanbul
+K2 stands on the border between Pakistan-administered territory and which country?|China
+In which English county is Stonehenge?|Wiltshire
+Despite its name, in which country did the Panama hat originate?|Ecuador
+Which is the only Great Lake entirely within the United States?|Lake Michigan
+What is the longest river in the UK?|The Severn
+What is the capital of Turkey?|Ankara
+Which is the largest hot desert in the world?|The Sahara
+In which country is the historic city of Timbuktu?|Mali
+Which two countries border Liechtenstein?|Switzerland and Austria
+What is the capital of Iceland?|Reykjavik
+Which English city's airport is named after John Lennon?|Liverpool
+What is the highest mountain in Africa?|Kilimanjaro
+Which Welsh city is the smallest in the UK by population?|St Davids
+Which river flows through Vienna, Budapest and Belgrade?|The Danube
+Which country was called Ceylon until 1972?|Sri Lanka
+What is the capital of Kenya?|Nairobi
+In which country is Transylvania?|Romania
+Which cathedral city stands on a loop of the River Wear?|Durham
+Which US state is nicknamed the Sunshine State?|Florida
+What is the largest island in the world that isn't a continent?|Greenland
+In which Swiss city is the Red Cross headquartered?|Geneva
+What is the capital of Peru?|Lima
+Which canal links the Mediterranean with the Red Sea?|The Suez Canal
+On which of Japan's main islands is Tokyo?|Honshu
+Maidstone is the county town of which English county?|Kent
+Addis Ababa is the capital of which country?|Ethiopia
+What is the capital of Western Australia?|Perth
+In which county of Northern Ireland is the Giant's Causeway?|Antrim
+Which is the only country with a land border with Portugal?|Spain
+What is the largest country in Africa by area?|Algeria
+What is the largest city in the Canadian province of Quebec?|Montreal
+Niagara Falls lies between which two Great Lakes?|Lake Erie and Lake Ontario
+What is the smallest country in the world by area?|Vatican City
+In which country is the temple complex of Angkor Wat?|Cambodia
+Which English seaside resort has a famous tower that opened in 1894?|Blackpool
+What is the currency of Poland?|The złoty
+What is the largest of the Greek islands?|Crete
+Which strait separates the Isle of Wight from mainland England?|The Solent
+What is the capital of Finland?|Helsinki
+In which Indian city is the Taj Mahal?|Agra
+Which mountain range separates France from Spain?|The Pyrenees
+Which line is coloured yellow on the London Underground map?|The Circle line
+What is the longest mountain range on land?|The Andes
+What is the capital of Croatia?|Zagreb
+What is the deepest lake in the world?|Lake Baikal
+Which is the largest loch in Scotland by surface area?|Loch Lomond
+What is the smallest US state by area?|Rhode Island
+In which Australian territory is Uluru?|The Northern Territory
+Which Polish port was known in German as Danzig?|Gdańsk
+What is the official language of Brazil?|Portuguese
+Stanley is the capital of which British Overseas Territory?|The Falkland Islands
+On which river is Victoria Falls?|The Zambezi
+Into which sea does the Rhine flow?|The North Sea
+In which English county is Windermere?|Cumbria`],
+['Entertainment','#ff9dc6','<path d="M4 9h16v11H4zM4 9l15-5 1 4M8 7.500l3 1.500M13 6l3 2"/><path d="M10 12.500v4l4-2z"/>',`
+In which seaside resort was the sitcom Fawlty Towers set?|Torquay
+Who directed the 1960 film Psycho?|Alfred Hitchcock
+Which band released the 1977 album Rumours?|Fleetwood Mac
+In EastEnders, on which square is the Queen Vic?|Albert Square
+Who won a posthumous Oscar for playing the Joker in The Dark Knight?|Heath Ledger
+With which song did ABBA win Eurovision in 1974?|Waterloo
+Who was the original presenter of Channel 4's Countdown?|Richard Whiteley
+Damon Albarn is the lead singer of which Britpop band?|Blur
+In Only Fools and Horses, what does Trigger always call Rodney?|Dave
+What was Pixar's first feature film?|Toy Story
+Who sang the theme to the Bond film Goldfinger?|Shirley Bassey
+Which musical includes Don't Cry for Me Argentina?|Evita
+Which film won 11 Oscars at the 1998 ceremony?|Titanic
+Who co-created The Office with Ricky Gervais?|Stephen Merchant
+Which soap is set in the fictional town of Weatherfield?|Coronation Street
+Which singer released albums called 19, 21, 25 and 30?|Adele
+Who played Hermione Granger in the Harry Potter films?|Emma Watson
+On which island was Freddie Mercury born?|Zanzibar
+Which US sitcom featured a coffee house called Central Perk?|Friends
+Who played Baldrick in Blackadder?|Tony Robinson
+What was the name of David Bowie's red-haired alter ego of 1972?|Ziggy Stardust
+Who directed Pulp Fiction?|Quentin Tarantino
+Which acclaimed American crime drama was set in Baltimore and began in 2002?|The Wire
+Which quiz did Magnus Magnusson present from 1972 to 1997?|Mastermind
+Which Beatles album cover shows the band on a zebra crossing?|Abbey Road
+Who played Maximus in the 2000 film Gladiator?|Russell Crowe
+Which TV family lives at 742 Evergreen Terrace?|The Simpsons
+Which band released (What's the Story) Morning Glory? in 1995?|Oasis
+In which 1942 film does Humphrey Bogart play Rick Blaine?|Casablanca
+Which crumbly Yorkshire cheese is a favourite of Wallace, Gromit's owner?|Wensleydale
+Who played the Tenth Doctor in Doctor Who?|David Tennant
+Who composed the music for the original Star Wars film?|John Williams
+Which Andrew Lloyd Webber musical is based on poems by T. S. Eliot?|Cats
+Which Peter Kay sitcom was set in a Bolton social club?|Phoenix Nights
+Who had a 1978 UK number one with her debut single, Wuthering Heights?|Kate Bush
+What is the name of the yellow Teletubby?|Laa-Laa
+In which fictional seaside town was Dad's Army set?|Walmington-on-Sea
+Who won an Oscar for playing Elizabeth II in The Queen?|Helen Mirren
+Which country won the first Eurovision Song Contest, in 1956?|Switzerland
+Which 2003 romcom opens in the arrivals hall at Heathrow?|Love Actually
+Sting was the lead singer of which band?|The Police
+In which city is Peaky Blinders mainly set?|Birmingham
+Which actor narrates The Shawshank Redemption?|Morgan Freeman
+Debbie Harry is the lead singer of which band?|Blondie
+Which band recorded Fairytale of New York with Kirsty MacColl?|The Pogues
+Which South Korean film won the Oscar for Best Picture in 2020?|Parasite
+On which fictional island was Father Ted set?|Craggy Island
+Which singer had a 1967 hit with her version of Respect?|Aretha Franklin
+Who was Eric Morecambe's comedy partner?|Ernie Wise
+Who was the first host of the BBC's The Generation Game, in 1971?|Bruce Forsyth
+Who wrote Fawlty Towers with John Cleese?|Connie Booth
+Who directed the 1975 film Jaws?|Steven Spielberg
+Which Queen song was the UK Christmas number one in both 1975 and 1991?|Bohemian Rhapsody
+Which radio soap is set in the village of Ambridge?|The Archers
+Who plays Captain Jack Sparrow in Pirates of the Caribbean?|Johnny Depp
+With which song did Sandie Shaw win Eurovision in 1967?|Puppet on a String
+Who played the title role in the TV series Inspector Morse?|John Thaw
+Who is the lead singer of Pulp?|Jarvis Cocker
+In which fictional prison was the sitcom Porridge set?|Slade Prison (HMP Slade)
+What was Disney's first feature-length animated film?|Snow White and the Seven Dwarfs
+Who played James Bond in On Her Majesty's Secret Service?|George Lazenby
+Which musical follows Jean Valjean and the policeman Javert?|Les Misérables
+For which 1994 film did Tom Hanks win his second Best Actor Oscar?|Forrest Gump
+Who created and starred in Fleabag?|Phoebe Waller-Bridge
+Which soap's fictional village was originally called Beckindale?|Emmerdale
+What was the title of Amy Winehouse's second studio album?|Back to Black
+Who played Gandalf in The Lord of the Rings films?|Ian McKellen
+Which singer was born Reginald Dwight?|Elton John
+In which US city is the original series of Frasier set?|Seattle
+Who played Edmund Blackadder?|Rowan Atkinson
+Which 1973 Pink Floyd album has a prism on its cover?|The Dark Side of the Moon
+Who directed Alien and Blade Runner?|Ridley Scott
+What subject does Walter White teach at the start of Breaking Bad?|Chemistry
+Who was the original host of the UK's Who Wants to Be a Millionaire?|Chris Tarrant
+Who replaced Pete Best as the Beatles' drummer?|Ringo Starr
+Who played Clarice Starling in The Silence of the Lambs?|Jodie Foster
+In which US state is South Park set?|Colorado
+Thom Yorke is the lead singer of which band?|Radiohead
+In which 1994 romcom did Hugh Grant star with Andie MacDowell?|Four Weddings and a Funeral
+Which Aardman film from 2000 is about hens escaping from a farm?|Chicken Run
+Who played the First Doctor in Doctor Who?|William Hartnell
+Who composed the music for The Good, the Bad and the Ugly?|Ennio Morricone
+Which hit musical about an American founding father was written by Lin-Manuel Miranda?|Hamilton
+In Gavin & Stacey, which Welsh seaside town does Stacey come from?|Barry
+Who wrote and first recorded I Will Always Love You?|Dolly Parton
+Which saggy cloth cat starred in a 1974 BBC children's series?|Bagpuss
+What is the name of the café owner in 'Allo 'Allo!?|René Artois
+Who won an Oscar for playing Queen Anne in The Favourite?|Olivia Colman
+Which group won Eurovision for the UK in 1997?|Katrina and the Waves
+In which 1999 romcom does Hugh Grant play a London bookseller?|Notting Hill
+George Michael and Andrew Ridgeley formed which duo?|Wham!
+What is the name of the anti-corruption unit in Line of Duty?|AC-12
+Who directed the 1980 film The Shining?|Stanley Kubrick
+Annie Lennox and Dave Stewart formed which duo?|Eurythmics
+Which band had the 1973 Christmas number one with Merry Xmas Everybody?|Slade
+Which film won Best Picture after La La Land was announced by mistake?|Moonlight
+Who created the sitcom Derry Girls?|Lisa McGee
+Which singer was known as the Godfather of Soul?|James Brown
+Who was Ronnie Barker's partner in The Two Ronnies?|Ronnie Corbett
+Who presented ITV's Blind Date from 1985 to 2003?|Cilla Black`],
+['History','#ffd84d','<path d="M6 3h12M6 21h12M8 3c0 5 3 6 4 9 1-3 4-4 4-9M8 21c0-5 3-6 4-9 1 3 4 4 4 9"/>',`
+Which English king was killed at the Battle of Hastings?|Harold II (Harold Godwinson)
+Who is usually regarded as Britain's first prime minister?|Robert Walpole
+In which year did the Berlin Wall fall?|1989
+Who was the last of Henry VIII's six wives?|Catherine Parr
+Which ship brought Caribbean passengers to Tilbury in June 1948?|Empire Windrush
+Which US president was shot at Ford's Theatre?|Abraham Lincoln
+Who was British prime minister when the Second World War began?|Neville Chamberlain
+On which street did the Great Fire of London start?|Pudding Lane
+Which Roman emperor ordered a wall built across northern Britain from AD 122?|Hadrian
+In which year did the UK switch to decimal currency?|1971
+Who was the first woman to win a Nobel Prize?|Marie Curie
+Which 1919 treaty formally ended the war between Germany and the Allies?|The Treaty of Versailles
+Who was the best-known leader of the Peasants' Revolt of 1381?|Wat Tyler
+Which king agreed to Magna Carta in 1215?|King John
+Germany's invasion of which country on 1 September 1939 led to war?|Poland
+Richard III belonged to which royal house?|York
+Which empire was ruled by Suleiman the Magnificent?|The Ottoman Empire
+Who led the first expedition to reach the South Pole?|Roald Amundsen
+Who is known as the Nine Days' Queen?|Lady Jane Grey
+At which 1805 battle was Nelson killed?|Trafalgar
+On which island was Nelson Mandela imprisoned for 18 years?|Robben Island
+Which prime minister introduced the three-day week?|Edward Heath
+Which volcano destroyed Pompeii in AD 79?|Vesuvius
+Who led the Soviet Union during the Cuban Missile Crisis?|Nikita Khrushchev
+At which battle did Robert the Bruce defeat Edward II in 1314?|Bannockburn
+Which explorer captained HMS Endeavour?|James Cook
+Which dynasty built most of the Great Wall of China that survives today?|Ming
+Who became famous for nursing soldiers at Scutari in the Crimean War?|Florence Nightingale
+Who was the leader of the Gunpowder Plot?|Robert Catesby
+In 1893, which became the first self-governing country to give women the vote?|New Zealand
+What was the codename for the Allied invasion of Normandy?|Operation Overlord
+For whom did Edward VIII give up the throne?|Wallis Simpson
+Who was the last tsar of Russia?|Nicholas II
+Which German cipher machine did Bletchley Park codebreakers famously crack?|Enigma
+The failure of which crop led to Ireland's Great Famine?|Potatoes
+Which Tudor warship was raised from the Solent in 1982?|The Mary Rose
+Who assassinated Archduke Franz Ferdinand?|Gavrilo Princip
+Which health minister oversaw the founding of the NHS?|Aneurin (Nye) Bevan
+Hannibal was a general from which ancient city?|Carthage
+Who was the first human in space?|Yuri Gagarin
+To which island was Napoleon exiled after Waterloo?|St Helena
+From which Tyneside town did unemployed men march to London in 1936?|Jarrow
+Which future US state was bought from Russia in 1867?|Alaska
+Queen Victoria was the last British monarch of which royal house?|Hanover
+What name was given to the 1819 massacre at St Peter's Field, Manchester?|Peterloo
+Which ancient script was deciphered with the help of the Rosetta Stone?|Egyptian hieroglyphs
+Which prime minister resigned in the aftermath of the Suez Crisis?|Anthony Eden
+At which castle was Mary, Queen of Scots executed?|Fotheringhay
+In which year did the UK join the European Economic Community?|1973
+Which German airship caught fire in New Jersey in 1937?|The Hindenburg
+Which Norwegian king was killed at the Battle of Stamford Bridge in 1066?|Harald Hardrada
+Who was Britain's first female prime minister?|Margaret Thatcher
+In which year did the Titanic sink?|1912
+Who was the mother of Elizabeth I?|Anne Boleyn
+In which year was the UK's General Strike?|1926
+Which US president resigned in 1974?|Richard Nixon
+Who became British prime minister in May 1940?|Winston Churchill
+Which diarist buried his Parmesan cheese during the Great Fire of London?|Samuel Pepys
+Which Roman emperor ordered the invasion of Britain in AD 43?|Claudius
+Who became Lord Protector in 1653?|Oliver Cromwell
+Who was the first woman to fly solo across the Atlantic?|Amelia Earhart
+Which First World War battle began on 1 July 1916?|The Somme
+Which Archbishop of Canterbury was murdered in his cathedral in 1170?|Thomas Becket
+Which English king was known as the Lionheart?|Richard I
+Which US naval base did Japan attack on 7 December 1941?|Pearl Harbor
+At which 1485 battle was Richard III killed?|Bosworth Field
+Who founded the Mongol Empire?|Genghis Khan
+Who led the Terra Nova expedition to Antarctica?|Robert Falcon Scott
+Which queen of the Iceni led a revolt against the Romans?|Boudica
+What was the name of Nelson's flagship at Trafalgar?|HMS Victory
+What was the name of South Africa's former system of racial segregation?|Apartheid
+What name was given to the strike-hit British winter of 1978-79?|The Winter of Discontent
+Which Roman general crossed the Rubicon in 49 BC?|Julius Caesar
+Which Soviet leader introduced glasnost and perestroika?|Mikhail Gorbachev
+Which Scottish leader defeated the English at Stirling Bridge in 1297?|William Wallace
+On which ship did the Pilgrims sail to America in 1620?|The Mayflower
+Who proclaimed the People's Republic of China in 1949?|Mao Zedong
+The Charge of the Light Brigade took place during which battle?|Balaclava
+Which king was the target of the Gunpowder Plot?|James I (James VI of Scotland)
+Which suffragette was fatally injured by the King's horse at the 1913 Derby?|Emily Davison
+What was the codename for the evacuation of Dunkirk?|Operation Dynamo
+Who was the father of Elizabeth II?|George VI
+Which political faction did Lenin lead in the October Revolution?|The Bolsheviks
+Which mathematician helped design the Bombe at Bletchley Park?|Alan Turing
+What name is given to the plague that reached England in 1348?|The Black Death
+In which year was Charles I executed?|1649
+Which war was fought between 1950 and 1953?|The Korean War
+Which 1942 report laid the foundations of Britain's welfare state?|The Beveridge Report
+Which city-state defeated Athens in the Peloponnesian War?|Sparta
+Who was the second person to walk on the Moon?|Buzz Aldrin
+Who commanded the Prussian army at Waterloo?|Blücher
+The Tolpuddle Martyrs came from which English county?|Dorset
+Which three-day American Civil War battle was fought in Pennsylvania in July 1863?|Gettysburg
+Who was the last Stuart monarch?|Queen Anne
+What did the Luddites become notorious for destroying?|Textile machinery
+Whose tomb did Howard Carter discover in 1922?|Tutankhamun
+In which year was the Falklands War?|1982
+What nickname was given to Parliament's supporters in the English Civil War?|Roundheads
+In which year was the Good Friday Agreement signed?|1998
+Which British liner was sunk by a German U-boat in May 1915?|The Lusitania`],
+['Arts & literature','#c5a8ff','<path d="M20 3C11 4 7 10 6 18l-2 3M6 18c8 0 12-5 14-15M9 14l6-6"/>',`
+Who wrote Frankenstein?|Mary Shelley
+Who wrote the novel Rebecca?|Daphne du Maurier
+Who painted The Night Watch?|Rembrandt
+In which Shakespeare play does Shylock appear?|The Merchant of Venice
+Which Edinburgh detective was created by Ian Rankin?|John Rebus
+Who sculpted The Thinker?|Auguste Rodin
+Which George Orwell book features a pig called Napoleon?|Animal Farm
+Which Danish architect designed the Sydney Opera House?|Jørn Utzon
+Under what pen name did Mary Ann Evans write Middlemarch?|George Eliot
+Who painted The Hay Wain?|John Constable
+In which Dickens novel does Miss Havisham appear?|Great Expectations
+Who wrote The Handmaid's Tale?|Margaret Atwood
+What is the first name of Sherlock Holmes's friend Dr Watson?|John
+In which Italian city is the Uffizi Gallery?|Florence
+Who wrote One Hundred Years of Solitude?|Gabriel García Márquez
+Which Lake District poet wrote about seeing a host of daffodils?|William Wordsworth
+Which Norwegian artist painted The Scream?|Edvard Munch
+Who was the architect of the present St Paul's Cathedral?|Christopher Wren
+Who won the Booker Prize for Wolf Hall?|Hilary Mantel
+In which Shakespeare play does Birnam Wood appear to move?|Macbeth
+Who wrote the Discworld novels?|Terry Pratchett
+Who painted Girl with a Pearl Earring?|Johannes Vermeer
+Which of the Brontë sisters wrote Wuthering Heights?|Emily
+Which pop artist painted Campbell's soup cans?|Andy Warhol
+Who composed the ballet Swan Lake?|Tchaikovsky
+Who wrote Brideshead Revisited?|Evelyn Waugh
+Who painted Guernica?|Pablo Picasso
+Who wrote The Hitchhiker's Guide to the Galaxy?|Douglas Adams
+Who created the Angel of the North?|Antony Gormley
+In which fictional village does Miss Marple live?|St Mary Mead
+Who wrote War and Peace?|Leo Tolstoy
+Which Welsh poet wrote Under Milk Wood?|Dylan Thomas
+With which art movement is Claude Monet associated?|Impressionism
+Who wrote The Remains of the Day?|Kazuo Ishiguro
+Who painted The Fighting Temeraire?|J. M. W. Turner
+In Pride and Prejudice, who owns Pemberley?|Mr Darcy
+Who wrote the play Waiting for Godot?|Samuel Beckett
+Which illustrator is best known for his work on Roald Dahl's books?|Quentin Blake
+Which composer was almost completely deaf when his Ninth Symphony premiered?|Beethoven
+Who is the captain of the Pequod in Moby-Dick?|Captain Ahab
+Which Japanese verse form traditionally has 17 syllables?|Haiku
+Which British artist preserved a tiger shark in formaldehyde?|Damien Hirst
+Who wrote The Canterbury Tales?|Geoffrey Chaucer
+Which Irish author wrote Dracula?|Bram Stoker
+Which architect is most associated with Barcelona's Sagrada Família?|Antoni Gaudí
+Who wrote To the Lighthouse?|Virginia Woolf
+Which Handel oratorio contains the Hallelujah chorus?|Messiah
+Who wrote the novel Beloved?|Toni Morrison
+Which fictional land do the Pevensie children enter through a wardrobe?|Narnia
+What is the term for painting onto wet plaster?|Fresco
+Who wrote Strange Case of Dr Jekyll and Mr Hyde?|Robert Louis Stevenson
+Which of the Brontë sisters wrote Jane Eyre?|Charlotte
+Who painted The Birth of Venus?|Sandro Botticelli
+In which Shakespeare play does Prospero appear?|The Tempest
+Who wrote the Inspector Morse novels?|Colin Dexter
+Who sculpted the famous marble David in Florence?|Michelangelo
+Who wrote Brave New World?|Aldous Huxley
+Who designed the Guggenheim Museum in New York?|Frank Lloyd Wright
+Under what pen name did Charles Dodgson write?|Lewis Carroll
+Which English artist painted the horse Whistlejacket?|George Stubbs
+In which Dickens novel does Uriah Heep appear?|David Copperfield
+Who wrote To Kill a Mockingbird?|Harper Lee
+What nationality is Hercule Poirot?|Belgian
+In which Paris museum does the Mona Lisa hang?|The Louvre
+Who wrote Don Quixote?|Miguel de Cervantes
+Who wrote the poem The Waste Land?|T. S. Eliot
+Which Austrian artist painted The Kiss?|Gustav Klimt
+Which Italian architect designed the Shard in London?|Renzo Piano
+Who won the Booker Prize for Life of Pi?|Yann Martel
+In which Shakespeare play is Iago the villain?|Othello
+Who wrote the His Dark Materials trilogy?|Philip Pullman
+Who painted The Arnolfini Portrait?|Jan van Eyck
+Which of the Brontë sisters wrote The Tenant of Wildfell Hall?|Anne
+Which American abstract artist was known for his drip paintings?|Jackson Pollock
+Who composed The Four Seasons?|Antonio Vivaldi
+Who wrote A Room with a View?|E. M. Forster
+Who painted The Persistence of Memory, with its melting clocks?|Salvador Dalí
+Who wrote The War of the Worlds?|H. G. Wells
+Which Yorkshire-born sculptor was famous for reclining figures?|Henry Moore
+Which Agatha Christie play is the West End's longest-running?|The Mousetrap
+Who wrote Crime and Punishment?|Fyodor Dostoevsky
+Which Cardiff-born author wrote The BFG?|Roald Dahl
+Who painted The Starry Night?|Vincent van Gogh
+Who wrote the novel White Teeth?|Zadie Smith
+Which artist was known for industrial scenes with "matchstick men"?|L. S. Lowry
+What is the surname of the sisters in Sense and Sensibility?|Dashwood
+Who wrote the play An Inspector Calls?|J. B. Priestley
+Who illustrated the original Winnie-the-Pooh books?|E. H. Shepard
+Who composed The Planets?|Gustav Holst
+Who wrote The Old Man and the Sea?|Ernest Hemingway
+How many lines are there in a traditional sonnet?|14
+Which British artist exhibited an installation called My Bed?|Tracey Emin
+Who wrote Paradise Lost?|John Milton
+Who wrote The Importance of Being Earnest?|Oscar Wilde
+Who designed the Glasgow School of Art's Mackintosh Building?|Charles Rennie Mackintosh
+Who wrote The Bell Jar?|Sylvia Plath
+Who composed the Enigma Variations?|Edward Elgar
+Who wrote The Great Gatsby?|F. Scott Fitzgerald
+Who created Peter Pan?|J. M. Barrie
+To which ancient Greek poet is the Odyssey attributed?|Homer`],
+['Science & nature','#80d89c','<path d="M20 4C9 4 4 9 4 15c0 3 2 5 5 5 7 0 11-6 11-16zM3 21 14 10"/>',`
+Which element has the chemical symbol W?|Tungsten
+What is the largest organ of the human body?|The skin
+Which planet in the solar system has the shortest day?|Jupiter
+What is a female fox called?|A vixen
+Which Scottish scientist discovered penicillin?|Alexander Fleming
+How many bones are there in a typical adult human body?|206
+What does a lepidopterist study?|Butterflies and moths
+Which gas makes up most of the Earth's atmosphere?|Nitrogen
+Which part of the body is affected by glaucoma?|The eye
+What is the hardest naturally occurring mineral on the Mohs scale?|Diamond
+The platypus and which other animal are the only mammals that lay eggs?|The echidna
+What is the unit of electrical resistance?|The ohm
+In which part of the body is the smallest bone?|The ear (the stapes)
+Which naturalist developed the theory of natural selection independently of Darwin?|Alfred Russel Wallace
+A lack of which vitamin causes scurvy?|Vitamin C
+What is a young hare called?|A leveret
+Titan is the largest moon of which planet?|Saturn
+Who invented the World Wide Web?|Tim Berners-Lee
+What is the pH of pure water at room temperature?|7
+Conkers are the seeds of which tree?|Horse chestnut
+What was the name of the first mammal cloned from an adult cell?|Dolly (the sheep)
+Which blood vessels carry blood away from the heart?|Arteries
+Which bird is the fastest animal on Earth when diving?|The peregrine falcon
+What is the scientific study of earthquakes called?|Seismology
+Which metal is liquid at normal room temperature?|Mercury
+What is the UK's smallest bird?|The goldcrest (or firecrest)
+Which hormone made in the pancreas lowers blood sugar?|Insulin
+To the nearest minute, how long does sunlight take to reach the Earth?|Eight minutes
+What is a badger's underground home called?|A sett
+Which subatomic particle has a negative charge?|The electron
+How many hearts does an octopus have?|Three
+Who set out the three laws of motion?|Isaac Newton
+Which comet is visible from Earth about every 76 years?|Halley's Comet
+Which type of cloud produces thunderstorms?|Cumulonimbus
+What does DNA stand for?|Deoxyribonucleic acid
+What is Britain's only native venomous snake?|The adder
+What is the green pigment in plants called?|Chlorophyll
+What is the common name for the patella?|The kneecap
+What is the largest species of fish?|The whale shark
+Which acid has the chemical formula H₂SO₄?|Sulphuric acid
+Apart from the Sun, which is the nearest star to Earth?|Proxima Centauri
+Which scale is used to measure wind force?|The Beaufort scale
+What is the common name for solid carbon dioxide?|Dry ice
+Which summer visitor to Britain lays its eggs in other birds' nests?|The cuckoo
+Bronze is mainly an alloy of copper and which other metal?|Tin
+Which insect spreads malaria to humans?|The mosquito
+Which is the hottest planet in the solar system?|Venus
+Which great ape lives wild only on Borneo and Sumatra?|The orangutan
+Which physicist wrote A Brief History of Time?|Stephen Hawking
+In computing, what does CPU stand for?|Central processing unit
+Which element has the chemical symbol Na?|Sodium
+What is the longest bone in the human body?|The femur (thigh bone)
+Which planet is tilted so far that it orbits almost on its side?|Uranus
+What is a male swan called?|A cob
+Which English doctor pioneered the smallpox vaccine?|Edward Jenner
+How many chromosomes are there in a typical human body cell?|46
+Mycology is the study of what?|Fungi
+What is the lightest chemical element?|Hydrogen
+Which organ is inflamed in hepatitis?|The liver
+Which mineral is the softest on the Mohs scale?|Talc
+Which are the only mammals capable of true powered flight?|Bats
+What is the SI unit of frequency?|The hertz
+How many teeth are in a full adult set, including wisdom teeth?|32
+On which ship did Charles Darwin sail around the world?|HMS Beagle
+Which vitamin does the skin make when exposed to sunlight?|Vitamin D
+What is a young kangaroo called?|A joey
+Phobos and Deimos are the moons of which planet?|Mars
+Which Scottish-born inventor patented the telephone in 1876?|Alexander Graham Bell
+To the nearest degree, what is absolute zero in Celsius?|−273°C
+Acorns are the nuts of which tree?|Oak
+Which extinct flightless bird lived on Mauritius?|The dodo
+Which type of blood cell carries oxygen?|Red blood cells
+What is the fastest land animal?|The cheetah
+What is the study of fossils called?|Palaeontology
+Bauxite is the main ore of which metal?|Aluminium
+What is the largest living bird?|The ostrich
+Which hormone is most associated with the fight-or-flight response?|Adrenaline
+To the nearest 100,000, what is the speed of light in kilometres per second?|300,000
+What is an otter's den called?|A holt
+Which particle in an atom's nucleus has no electric charge?|The neutron
+How many chambers does the human heart have?|Four
+Who published the general theory of relativity?|Albert Einstein
+What is the nearest large galaxy to the Milky Way?|Andromeda
+Which layer of the atmosphere contains the ozone layer?|The stratosphere
+What does LED stand for?|Light-emitting diode
+What kind of animal is a natterjack?|A toad
+By what process do green plants use sunlight to make food?|Photosynthesis
+What is the common name for the clavicle?|The collarbone
+What is the largest animal known to have lived?|The blue whale
+What is the chemical name for common table salt?|Sodium chloride
+What is the brightest star in the night sky?|Sirius
+Which scale for measuring earthquakes was developed in 1935?|The Richter scale
+What is the common name for nitrous oxide?|Laughing gas
+Which fork-tailed bird of prey was reintroduced to England from 1989?|The red kite
+Brass is mainly an alloy of copper and which other metal?|Zinc
+Silk is traditionally produced from the cocoon of which insect?|The silkworm (silk moth)
+What is the smallest planet in the solar system?|Mercury
+The leaves of which tree make up most of a koala's diet?|Eucalyptus
+Who wrote notes on Babbage's Analytical Engine and is often called the first programmer?|Ada Lovelace
+In computing, what does RAM stand for?|Random-access memory`],
+['Sport & leisure','#ffa85e','<circle cx="12" cy="12" r="9"/><path d="M5.500 5.500c4 4 4 9 0 13M18.500 5.500c-4 4-4 9 0 13"/>',`
+Who scored a hat-trick in the 1966 World Cup final?|Geoff Hurst
+How many red balls are on the table at the start of a snooker frame?|15
+In 2013, who ended Britain's 77-year wait for a men's singles champion at Wimbledon?|Andy Murray
+To one decimal place, how many miles are there in a marathon?|26.2
+At which racecourse is the Grand National run?|Aintree
+Which spirit is used in a mojito?|White rum
+What is the highest possible checkout in darts?|170
+Which city hosted the 2000 Summer Olympics?|Sydney
+Which football club plays at St James' Park and is nicknamed the Magpies?|Newcastle United
+Which two streets are the dark blue properties on a London Monopoly board?|Park Lane and Mayfair
+Which country won the first men's Rugby World Cup, in 1987?|New Zealand
+Which British rower won gold at five consecutive Olympics?|Steve Redgrave
+What is the main ingredient of hummus?|Chickpeas
+Which cricketing prize do England and Australia contest?|The Ashes
+In English-language Scrabble, how many points is the letter K worth?|Five
+Which driver equalled Michael Schumacher's record of seven F1 titles in 2020?|Lewis Hamilton
+What is a perfect score in ten-pin bowling?|300
+How many players from each netball team are on court?|Seven
+Which type of pastry is used to make profiteroles?|Choux
+Whom did Muhammad Ali beat in the Rumble in the Jungle?|George Foreman
+In golf, what is the term for two under par on a hole?|An eagle
+Who kicked England's winning drop goal in the 2003 Rugby World Cup final?|Jonny Wilkinson
+What time did Usain Bolt run for his 2009 100 metres world record?|9.58 seconds
+Which chess piece can move only diagonally?|The bishop
+Which code of rugby has 13 players a side?|Rugby league
+Which fruit is used in a classic tarte Tatin?|Apple
+Which city has hosted the World Snooker Championship since 1977?|Sheffield
+Which team did England beat in the final of Women's Euro 2022?|Germany
+What pattern is on the jersey of the Tour de France's King of the Mountains?|Polka dots
+Chianti wine comes from which region of Italy?|Tuscany
+Which British athlete won heptathlon gold at London 2012?|Jessica Ennis (now Ennis-Hill)
+What do the opposite faces of a standard dice add up to?|Seven
+Which horse won the Grand National in 1973, 1974 and 1977?|Red Rum
+Along with knit, what is the other basic stitch in knitting?|Purl
+How many tiles are there in a standard double-six domino set?|28
+The Oxford and Cambridge Boat Race runs from Putney to where?|Mortlake
+In which country did curling originate?|Scotland
+Who is the only footballer to have won three men's World Cups as a player?|Pelé
+What was the clergyman suspect called in the original British Cluedo?|Reverend Green
+To which Ravel piece did Torvill and Dean skate to Olympic gold in 1984?|Boléro
+Which substance gives tonic water its bitter taste?|Quinine
+Which club shares the San Siro stadium with Inter?|AC Milan
+Who ran the first recorded mile in under four minutes?|Roger Bannister
+What is the seaweed used to wrap sushi rolls called?|Nori
+In cricket, what does LBW stand for?|Leg before wicket
+Which martial art's name means "gentle way"?|Judo
+In standard poker, which hand ranks immediately above a full house?|Four of a kind
+Which tennis Grand Slam is played on clay?|The French Open
+A Munro is a Scottish mountain over how many feet?|3,000
+Which English city hosted the 2022 Commonwealth Games?|Birmingham
+Who captained England to victory in the 1966 World Cup?|Bobby Moore
+How many points is the black ball worth in snooker?|Seven
+Which British player won the women's singles at Wimbledon in 1977?|Virginia Wade
+Which Briton won both the 5,000 and 10,000 metres at London 2012?|Mo Farah
+At which racecourse is the Derby run?|Epsom Downs
+Which spirit is the base of a margarita?|Tequila
+How many points is the bullseye worth in darts?|50
+Which city hosted the 1936 Summer Olympics?|Berlin
+Which football club is nicknamed the Toffees?|Everton
+Which street makes up the brown set with Whitechapel Road on a London Monopoly board?|Old Kent Road
+What is the men's Rugby World Cup trophy called?|The Webb Ellis Cup
+Who was the first British cyclist to win the Tour de France?|Bradley Wiggins
+What is the main ingredient of guacamole?|Avocado
+Which London cricket ground is home to Middlesex and the MCC?|Lord's
+How many blank tiles are there in a standard English Scrabble set?|Two
+Which British driver won the 1976 Formula One world title?|James Hunt
+In ten-pin bowling, what are three strikes in a row called?|A turkey
+How many players are on the pitch for each side in rugby union?|15
+Which pasta shape's name is Italian for butterflies?|Farfalle
+Under what name did Muhammad Ali win his 1960 Olympic gold medal?|Cassius Clay
+Which Scottish town is known as the home of golf?|St Andrews
+Which country joined in 2000 to turn the Five Nations into the Six Nations?|Italy
+In which event did Jonathan Edwards set a world record in 1995?|Triple jump
+How many squares are there on a chessboard?|64
+Which sport is played with a shuttlecock?|Badminton
+Which fruit is used in a Black Forest gateau?|Cherries
+Which city is home to both Celtic and Rangers?|Glasgow
+Who managed England to victory at Women's Euro 2022?|Sarina Wiegman
+What colour jersey is worn by the leader of the Giro d'Italia?|Pink
+Rioja wine comes from which country?|Spain
+In which winter sport did Lizzy Yarnold win two Olympic golds?|Skeleton
+How many cards are in a standard pack, without jokers?|52
+Which jockey rode all seven winners on one day at Ascot in 1996?|Frankie Dettori
+What is the Japanese art of paper folding called?|Origami
+Which Hungarian invented the puzzle originally called the Magic Cube?|Ernő Rubik
+Which Oxfordshire town hosts a royal rowing regatta each summer?|Henley-on-Thames
+In which country did taekwondo originate?|Korea
+Which footballer scored the "Hand of God" goal in 1986?|Diego Maradona
+Who is the murder victim in the original British Cluedo?|Dr Black
+In which sport did Eddie "the Eagle" Edwards compete at the 1988 Olympics?|Ski jumping
+Which small fish is an ingredient of Worcestershire sauce?|Anchovies
+Which football club's home ground is the Camp Nou?|Barcelona
+Who became Britain's first £1 million footballer in 1979?|Trevor Francis
+Which expensive spice gives traditional paella its yellow colour?|Saffron
+In cricket, what does an umpire signal by raising both arms?|A six
+How long is an Olympic swimming pool?|50 metres
+What is the highest possible hand in standard poker?|A royal flush
+Which tennis Grand Slam is played first in the calendar year?|The Australian Open
+Which long-distance path runs from Edale to Kirk Yetholm?|The Pennine Way
+In lawn bowls, what is the small target ball called?|The jack`]
+].map(([n,c,i,t])=>({n,c,i,q:t.trim().split('\n').map(l=>l.split('|'))}));
+
+const N=100,$=i=>document.getElementById(i),deck=$('deck'),KEY='sixes-v1';
+let order=[...Array(N).keys()],at=0,undo=null,timer;
+const valid=s=>s&&Array.isArray(s.order)&&s.order.length===N&&new Set(s.order).size===N&&s.order.every(x=>Number.isInteger(x)&&x>=0&&x<N);
+// A deck saved when there were fewer cards keeps its order; the added cards go in, shuffled, at the end.
+const grow=s=>{const n=s?.order?.length;return n&&n<N&&new Set(s.order).size===n&&s.order.every(x=>Number.isInteger(x)&&x>=0&&x<n)?{order:[...s.order,...mix(n)],at:s.at}:s};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({order,at}))}catch{}};
+const mix=(from=0)=>{const a=[...Array(N-from).keys()].map(x=>x+from);for(let i=a.length-1;i;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const setQ=(b,on)=>{const [,ans]=S[b.dataset.s].q[b.dataset.k];b.classList.toggle('on',on);b.setAttribute('aria-expanded',on);b.querySelector('.a').textContent=on?ans:'Show answer'};
+const cards=()=>[...deck.children];
+function status(){
+  const c=cards()[at],qs=[...c.querySelectorAll('.q')];
+  $('count').textContent=at<N?`${at+1} of ${N}`:'The end';
+  $('prev').disabled=at===0;$('next').disabled=at===N;$('all').disabled=at===N;
+  $('all').textContent=qs.length&&qs.every(q=>q.classList.contains('on'))?'Hide all':'Show all';
+}
+function go(i,smooth=true){
+  i=Math.max(0,Math.min(N,i));const c=cards()[i];
+  const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  deck.scrollTo({left:c.offsetLeft-deck.offsetLeft-(deck.clientWidth-c.offsetWidth)/2,behavior:smooth&&!calm?'smooth':'instant'});
+  if(!smooth){at=i;status()}
+}
+function draw(){
+  deck.innerHTML=order.map((k,p)=>`<section class="card" aria-label="Card ${p+1}">`+S.map((s,j)=>`<button class="q" style="--c:${s.c}" data-s="${j}" data-k="${k}" aria-expanded="false"><i><svg viewBox="0 0 24 24" aria-hidden="true">${s.i}</svg></i><span class="t"><span class="s">${s.n}</span><span class="w">${s.q[k][0]}</span><span class="a">Show answer</span></span></button>`).join('')+'</section>').join('')
+  +'<section class="card end"><h2>That’s all 100 cards</h2><p>Shuffle to play them again in a new order.</p><button id="again">Shuffle the deck</button></section>';
+  $('again').onclick=shuffle;
+}
+function shuffle(){
+  clearTimeout(timer);
+  if(undo){({order,at}=undo);undo=null;$('shuffle').textContent='Shuffle'}
+  else{undo={order,at};order=mix();at=0;$('shuffle').textContent='Undo shuffle';timer=setTimeout(()=>{undo=null;$('shuffle').textContent='Shuffle'},6000)}
+  draw();go(at,false);save();
+}
+deck.addEventListener('click',e=>{const b=e.target.closest('.q');if(!b)return;setQ(b,!b.classList.contains('on'));if(b.classList.contains('on'))$('live').textContent=b.querySelector('.a').textContent;status()});
+deck.addEventListener('scroll',()=>{
+  const mid=deck.scrollLeft+deck.clientWidth/2;let best=0,d=1e9;
+  cards().forEach((c,i)=>{const x=Math.abs(c.offsetLeft-deck.offsetLeft+c.offsetWidth/2-mid);if(x<d){d=x;best=i}});
+  if(best!==at){at=best;status();save()}
+},{passive:true});
+$('prev').onclick=()=>go(at-1);$('next').onclick=()=>go(at+1);$('shuffle').onclick=shuffle;
+$('all').onclick=()=>{const qs=[...cards()[at].querySelectorAll('.q')],on=!qs.every(q=>q.classList.contains('on'));qs.forEach(q=>setQ(q,on));status()};
+addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'){e.preventDefault();go(at+1)}
+  else if(e.key==='ArrowLeft'){e.preventDefault();go(at-1)}
+  else if(/^[1-6]$/.test(e.key))cards()[at].querySelectorAll('.q')[e.key-1]?.click();
+});
+let w=innerWidth;addEventListener('resize',()=>{if(innerWidth!==w){w=innerWidth;go(at,false)}});
+function start(s){
+  s=grow(s);if(!valid(s))try{s=grow(JSON.parse(localStorage.getItem(KEY)))}catch{}
+  if(valid(s)){order=s.order;at=Math.max(0,Math.min(N,s.at|0))}
+  else order=mix();
+  draw();go(at,false);save();
+}
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({order,at}));
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script></body></html>
